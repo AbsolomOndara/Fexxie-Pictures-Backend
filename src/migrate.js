@@ -2,9 +2,11 @@ import 'dotenv/config';
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { query, pool } from './db.js';
+import { ensureReviewSchema } from './review-schema.js';
 const schema=await fs.readFile(new URL('./schema.sql',import.meta.url),'utf8');
 try{
  await query(schema);
+ await ensureReviewSchema(query);
  const defaults=[
   ['Weddings & celebrations','The big promises, the small glances, the dance floor after dark.','From KSh 35,000','Weddings'],
   ['Portraits & studio','Honest, expressive portraits made to feel like you.','From KSh 5,000','Portraits'],
