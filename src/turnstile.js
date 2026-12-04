@@ -1,4 +1,14 @@
 const VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+const normalizeHostname = (value) => {
+  const input = String(value || '').trim().toLowerCase();
+  if (!input) return '';
+  try {
+    const url = new URL(input.includes('://') ? input : `https://${input}`);
+    return url.hostname.replace(/\.$/, '');
+  } catch {
+    return input.split(/[/?#]/, 1)[0].replace(/:\d+$/, '').replace(/\.$/, '');
+  }
+};
 
 export function turnstileProtection(expectedAction) {
   return async (req, res, next) => {
@@ -29,9 +39,11 @@ export function turnstileProtection(expectedAction) {
       if (result.action !== expectedAction) return res.status(400).json({ message: 'The security check expired. Please complete it again.' });
 
       const allowedHostnames = (process.env.TURNSTILE_EXPECTED_HOSTNAMES || '')
-        .split(',').map((value) => value.trim().toLowerCase()).filter(Boolean);
-      if (allowedHostnames.length && !allowedHostnames.includes(String(result.hostname || '').toLowerCase())) {
-        return res.status(400).json({ message: 'This security check was issued for a different website.' });
+        .split(',').map(normalizeHostname).filter(Boolean);
+      const verifiedHostname = normalizeHostname(result.hostname);
+      if (allowedHostnames.length && !allowedHostnames.includes(verifiedHostname)) {
+        console.warn('Turnstile hostname mismatch:', { verifiedHostname, allowedHostnames });
+        return res.status(400).json({ message: 'The security check hostname does not match this site. In Render, update TURNSTILE_EXPECTED_HOSTNAMES to the exact deployed site hostname, or leave it blank to rely on your Cloudflare widget hostname restrictions.' });
       }
       next();
     } catch (error) {
