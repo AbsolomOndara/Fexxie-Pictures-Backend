@@ -1,0 +1,9 @@
+{
+  "name": "fexxie-pictures-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node src/server.js", "dev": "node --watch src/server.js", "migrate": "node src/migrate.js", "create-admin": "node src/create-admin.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "@aws-sdk/client-s3": "latest", "@aws-sdk/s3-request-presigner": "latest", "bcryptjs": "latest", "cors": "latest", "dotenv": "latest", "express": "latest", "helmet": "latest", "jsonwebtoken": "latest", "morgan": "latest", "multer": "latest", "pg": "latest" }
+}
