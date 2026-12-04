@@ -49,3 +49,11 @@ CREATE INDEX IF NOT EXISTS reviews_status_created_idx ON reviews(status, created
 CREATE INDEX IF NOT EXISTS reviews_client_created_idx ON reviews(client_id, created_at DESC);
 ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS quoted_price TEXT;
 ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS quote_note TEXT;
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS admin_note TEXT;
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS reviewed_by UUID REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(), email TEXT NOT NULL UNIQUE,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
