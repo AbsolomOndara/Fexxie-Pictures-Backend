@@ -32,8 +32,20 @@ CREATE TABLE IF NOT EXISTS editing_requests (
  original_name TEXT NOT NULL, source_url TEXT NOT NULL, instructions TEXT, status TEXT NOT NULL DEFAULT 'received',
  result_url TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), completed_at TIMESTAMPTZ
 );
+CREATE TABLE IF NOT EXISTS reviews (
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+ client_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ service TEXT NOT NULL, rating SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+ title TEXT NOT NULL, body TEXT NOT NULL, public_name TEXT NOT NULL,
+ status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+ admin_note TEXT, reviewed_by UUID REFERENCES users(id) ON DELETE SET NULL,
+ reviewed_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 CREATE INDEX IF NOT EXISTS inquiries_created_idx ON inquiries(created_at DESC);
 CREATE INDEX IF NOT EXISTS messages_client_created_idx ON messages(client_id, created_at);
 CREATE INDEX IF NOT EXISTS editing_client_created_idx ON editing_requests(client_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS reviews_status_created_idx ON reviews(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS reviews_client_created_idx ON reviews(client_id, created_at DESC);
 ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS quoted_price TEXT;
 ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS quote_note TEXT;
